@@ -625,12 +625,12 @@ theorem φ_perm (x : Fin n → ℤ) (p : Fin n ≃ Fin n) : φ (x ∘ p) = φ x 
     rw [funext_iff] at ⊢ h
     intro i
     simpa [f] using h (p.symm i)
-  have hperm (w : Fin n → ℝ) : f' w = (Equiv.Perm.permMatrix ℝ p).toLin' := by
+  have hperm (w : Fin n → ℝ) : f' w = (Equiv.Perm.permMatrix ℝ p).mulVecLin := by
     ext r j
     simp [f', f]
     by_cases h : p j = r <;> simp [h]
   have hdet (w : Fin n → ℝ) : |(f' w).det| = 1 := by
-    rw [ContinuousLinearMap.det, hperm w, LinearMap.det_toLin', Matrix.det_permutation]
+    rw [ContinuousLinearMap.det, hperm w, Matrix.det_mulVecLin, Matrix.det_permutation]
     norm_cast
     simp
   conv_lhs => rw [hset]
@@ -1072,12 +1072,11 @@ theorem φ_integral_change_deno :
     exact neg_one_le_cos _
   apply IntegrableOn.of_bound (measure_lt_top_mono disk_subset' (by
     simp only [Measure.volume_eq_prod, Measure.prod_prod, volume_Icc, sub_neg_eq_add]
-    finiteness)) (by fun_prop) (2 * (4⁻¹ * (2 * (π / 4) ^ 2))) ?_
+    finiteness)) (by fun_prop) (2 * (4⁻¹ * 2)) ?_
   apply ae_restrict_of_forall_mem (by measurability) fun w hw ↦ ?_
   by_cases h0 : w = 0
   · rw [h0]
     norm_num
-    positivity
   have hw' := Set.mem_prod.mp <| Set.mem_of_mem_of_subset hw disk_subset
   have hw1l : -1 < w.1 / 2 := by
     rw [lt_div_iff₀ (by simp)]
@@ -1113,7 +1112,7 @@ theorem φ_integral_change_deno :
   suffices |4⁻¹ * (((w.1 / 2 + sin (w.1 / 2)) * (w.1 / 2 - sin (w.1 / 2)) +
       (w.2 / 2 + sin (w.2 / 2)) * (w.2 / 2 - sin (w.2 / 2))) /
       ((sin (w.1 / 2) ^ 2 + sin (w.2 / 2) ^ 2) * ((w.1 / 2) ^ 2 + (w.2 / 2) ^ 2)))| ≤
-      4⁻¹ * (2 * (π / 4) ^ 2) by
+      4⁻¹ * 2 by
     convert! this using 2
     field
   rw [abs_mul, abs_div, abs_of_nonneg (by simp)]
@@ -1121,8 +1120,7 @@ theorem φ_integral_change_deno :
   apply div_le_of_le_mul₀ (abs_nonneg _) (by positivity)
   apply (abs_add_le _ _).trans
   conv_rhs => rw [abs_of_nonneg (by positivity)]
-  trans (2 * (π / 4) ^ 2 *
-    (sin (w.1 / 2) ^ 2 * (w.1 / 2) ^ 2 + sin (w.2 / 2) ^ 2 * (w.2 / 2) ^ 2)); swap
+  trans (2 * (sin (w.1 / 2) ^ 2 * (w.1 / 2) ^ 2 + sin (w.2 / 2) ^ 2 * (w.2 / 2) ^ 2)); swap
   · refine mul_le_mul_of_nonneg_left ?_ (by positivity)
     rw [add_mul, mul_add, mul_add]
     rw [← sub_nonneg]
